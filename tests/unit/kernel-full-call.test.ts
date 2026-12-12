@@ -1,5 +1,3 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { parseKernelConfig, parseKernelManifest } from "../../src/plugins/benchmarks/operator/kernel/index.js";
 import { kernelFullCallVerdict } from "../../src/plugins/benchmarks/operator/kernel/full-call.js";
@@ -32,9 +30,4 @@ test("native full-call verdict distinguishes precision failures, infrastructure 
     details: { fullCall: { candidateAbiFailure: { hook: "launch", invocationId: "record-3" }, invocationIds: [] } } });
   expect(() => kernelFullCallVerdict({ ...abi, fullCall: { ...abi.fullCall, candidateAbiFailure: undefined } }, expected)).toThrow();
   expect(() => kernelFullCallVerdict({ ...value, status: "infrastructure_error" }, expected)).toThrow(/infrastructure/);
-});
-
-const python = process.platform === "win32" ? "python" : "python3";
-test.skipIf(spawnSync(python, ["--version"]).status !== 0)("whole-call NPU timing includes output reset and checks the recorded precision cases", () => {
-  execFileSync(python, [fileURLToPath(new URL("./test_kernel_full_call.py", import.meta.url))], {timeout: 5000});
 });

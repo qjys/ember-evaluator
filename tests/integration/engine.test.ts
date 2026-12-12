@@ -298,6 +298,8 @@ test.each(["prepare", "solve.environment", "solve", "verify", "restore", "verify
   expect(result.errors[0]?.message).toContain(`injected ${fail}`);
   expect(events.at(-1)).toBe("commit"); expect((await components.store.snapshot()).records).toHaveLength(1);
   if (fail === "prepare") expect(inputs).toEqual([]);
+  if (fail === "solve") expect(result.verdict).toBeNull();
+  if (fail === "verify") expect(result.solve).toMatchObject({ finalText: "Answer: 42", usage: { totalTokens: 5 } });
   if (["restore", "verify.environment"].includes(fail)) expect(events).not.toContain("verify");
   if (!["prepare", "solve.environment"].includes(fail)) expect(events).toContain("solve.cleanup");
 });
@@ -436,6 +438,7 @@ test("store commit failure propagates as a global failure after cleanup", async 
     code: "STORE_WRITE_FAILED", cause: new Error("store unavailable"),
   });
   expect(events.at(-2)).toBe("solve.cleanup");
+  expect((await components.store.snapshot()).records).toHaveLength(0);
 });
 
 test("a solver that ignores abort cannot prevent disposal or exceed the cleanup wait budget", async () => {

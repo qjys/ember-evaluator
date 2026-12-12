@@ -29,6 +29,10 @@ process.stdin.on("end", () => {
     timingScope: request.operation === "bench" ? "triton-kernels" : "all-device-kernels",
     status: ${JSON.stringify(status)}, error: "", referenceMs: null, candidateMs: ${JSON.stringify(candidateMs)}, speedup: null,
     request };
+  if (request.operation === "evaluate" && result.status === "passed") {
+    result.referenceMs = 3;
+    result.speedup = 2;
+  }
   if (request.operation === "full-call") {
     result.timingScope = "all-invocations-npu-events";
     result.fullCall = { caseId: request.caseId, seed: request.seeds[0], warmup: request.warmup, repeat: request.repeat,
@@ -83,6 +87,18 @@ test.skipIf(process.platform === "win32")("YAML bench rejects an invalid duratio
   expect(result.snapshot.records[0]?.errors).toEqual(expect.arrayContaining([expect.objectContaining({ phase: "verify" })]));
 });
 
+test.skipIf(process.platform === "win32")("evaluate carries the measured ratio from worker evidence into saved metrics", async () => {
+  const result = await runOperation(undefined, "passed", 1.5);
+  expect(result.native.request).toMatchObject({ operation: "evaluate", warmup: 7, repeat: 11 });
+  const speedup = result.native.referenceMs / result.native.candidateMs;
+  expect(speedup).toBe(2);
+  const measurements = { referenceMs: 3, candidateMs: 1.5, speedup };
+  expect(result.snapshot.records[0]).toMatchObject({ executionStatus: "completed", scoreStatus: "valid",
+    verdict: { passed: true, score: 1, details: measurements } });
+  const metrics = JSON.parse(await readFile(join(result.runDirectory, "metrics.json"), "utf8"));
+  expect(metrics.metrics.kernel).toMatchObject({ geometricMeanSpeedup: speedup, rows: [measurements] });
+});
+
 test.skipIf(process.platform === "win32")("omitting operation evaluates a local candidate and rebuilds its report without a service", async () => {
   const result = await runOperation(undefined, "incorrect", null);
   expect(result.native.request.operation).toBe("evaluate");
@@ -98,6 +114,7 @@ test.skipIf(process.platform === "win32")("YAML full-call saves a locked replay 
   const result = await runOperation("full-call", "passed", 1.25);
   expect(result.snapshot.records[0]).toMatchObject({ executionStatus: "completed", scoreStatus: "valid",
     verdict: { passed: true, details: { fullCall: { meanMs: 1.25, invocationIds: ["i0"] } } } });
+  expect(result.native.fullCall.samplesMs).toEqual(Array(11).fill(1.25));
   expect(result.native.request.hashes[result.native.request.replay]).toMatch(/^[0-9a-f]{64}$/);
   const metrics = JSON.parse(await readFile(join(result.runDirectory, "metrics.json"), "utf8"));
   expect(metrics.metrics.kernel).toMatchObject({ measured: 1, passed: 1, rows: [{ valid: true, candidateMs: 1.25, speedup: null }] });

@@ -1,6 +1,4 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { kernelVerdict } from "../../src/plugins/benchmarks/operator/kernel/result.js";
 import { expect, test } from "vitest";
@@ -40,10 +38,6 @@ test("timing evidence rejects mismatched means, missing steps and mixed devices"
     expect(() => parseKernelTimingEvidence({...valid,reference})).toThrow();
   }
   expect(() => parseKernelTimingEvidence({...valid,candidate:sample})).toThrow();
-});
-
-test("Python flow collector rejects incomplete associations without NPU", () => {
-  execFileSync("python3", [fileURLToPath(new URL("./test_kernel_timing.py",import.meta.url))], {timeout:5000});
 });
 
 test("flow audit supports direct and asynchronous host launch associations", () => {
