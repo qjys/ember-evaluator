@@ -22,12 +22,13 @@ export default defineConfig({
     maxWorkers: 4,
     include: [
       ...pluginTests,
+      "tests/e2e/**/*.test.{ts,mjs}",
       "tests/unit/**/*.test.{ts,mjs}",
-      "tests/integration/**/*.test.ts",
+      "tests/integration/**/*.test.{ts,mjs}",
     ],
     // Plugin integration suites drive a built host CLI and the plugin's own
     // install; run them from the plugin package instead.
-    exclude: [...configDefaults.exclude, "plugins/*/tests/integration/**"],
+    exclude: [...configDefaults.exclude, "**/*.live.test.*", "plugins/*/tests/integration/**"],
     passWithNoTests: false,
   },
 });

@@ -33,6 +33,17 @@ const server = createServer(async (request, response) => {
     .filter(message => message.role === "user")
     .map(message => typeof message.content === "string" ? message.content : JSON.stringify(message.content))
     .join("\n");
+  if (process.argv[3] === "arithmetic") {
+    const answer = [5, 42, 8, 4, 22][Number(userText.match(/fixture-q(\d)/u)?.[1])];
+    if (answer === undefined) return response.writeHead(400).end();
+    const chunk = { id: "arithmetic", object: "chat.completion.chunk", model: body.model, created: 1 };
+    sse(response, [
+      { ...chunk, choices: [{ index: 0, delta: { role: "assistant", content: "#### " + answer }, finish_reason: null }] },
+      { ...chunk, choices: [{ index: 0, delta: {}, finish_reason: "stop" }] },
+      { ...chunk, choices: [], usage: { prompt_tokens: 13, completion_tokens: 5, total_tokens: 18 } },
+    ]);
+    return;
+  }
   const task = userText.includes("beta") ? "beta" : "alpha";
   if (body.messages.some(message => message.role === "system" && String(message.content).includes("context summarization assistant"))) {
     const chunk = { id: "summary", object: "chat.completion.chunk", created: 1, model: body.model };
