@@ -62,6 +62,10 @@ test("five-length GR run uses single prompts, resets after warmup, and rebuilds 
     expect(rc, errors.join("\n") + "\n" + out.join("\n")).toBe(0);
     expect(events).toEqual(northStarLengths.flatMap(() => ["health", "catalog", ...prompts.slice(0, 2), "reset", ...prompts, ...prompts, "snapshot"]));
     const run = out.at(-1)!;
+    const firstPoint = join(run, "L128-c1");
+    const measurement = JSON.parse(await readFile(join(firstPoint, "measurement.json"), "utf8"));
+    expect(measurement.record.collection).toMatchObject({ trajectory: "complete", artifacts: "complete" });
+    expect(JSON.parse(await readFile(join(firstPoint, "performance/agent/trajectory.json"), "utf8")).extra.complete).toBe(true);
     const baseYaml = join(dir, "base.yaml");
     const baseConfig = parse(await readFile(config, "utf8"));
     baseConfig.benchmark.config.tag = "base";
