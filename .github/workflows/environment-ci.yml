@@ -71,3 +71,24 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/evaluator/installation/app"
           docker compose -f deployment/ray-smoke/compose.yaml -f deployment/ray-smoke/jobs.yaml down -v --remove-orphans
+
+  runtime:
+    name: ${{ matrix.group }}-runtime
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [harbor, agent, inference, operator]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/functional
+        with:
+          group: ${{ matrix.group }}
+      - uses: ./.github/actions/base-image
+        if: matrix.group == 'inference'
+        with:
+          kind: agentx
+      - run: bash tests/ci/daily.sh "${{ matrix.group }}"

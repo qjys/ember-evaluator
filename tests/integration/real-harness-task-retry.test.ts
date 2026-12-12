@@ -154,7 +154,7 @@ async function exercise(solver: Solver, fault: Fault) {
 }
 
 for (const solver of ["dsh", "jiuwenswarm", "deepagents"] as const) {
-  test.skipIf(!runtime || !output || (solver === "dsh" && !image)).concurrent(`real ${solver} reports model failures to task retry admission`, async () => {
+  test.skipIf(!output || (solver === "dsh" ? !image : !runtime)).concurrent(`real ${solver} reports model failures to task retry admission`, async () => {
     await mkdir(output!, { recursive: true });
     for (const fault of ["healthy", "socket-once", "sse-once", "sse-always", "http-400"] as const) await exercise(solver, fault);
   }, 600_000);

@@ -87,3 +87,66 @@ test.skipIf(!enabled)("Harbor Docker separate verification restores a declared f
     await expect(solve.exportState({ kind: "artifacts", workdir: "/app", paths: ["/logs/artifacts/missing"] }, join(paths.artifacts, "missing.tar"), signal())).rejects.toThrow();
   } finally { await Promise.all(sessions.map(session => session.dispose(signal()))); await rm(root, { recursive: true, force: true }); }
 }, 180_000);
+
+test.skipIf(!enabled).each(["correct", "wrong"] as const)("separate Harbor verification grades a Git patch (%s)", async answer => {
+  const root = await mkdtemp(join(tmpdir(), "harbor-git-"));
+  const value = harness(root);
+  try {
+    const dataset = join(root, "dataset");
+    const image = process.env.EVALUATOR_DOCKER_TEST_IMAGE;
+    if (!image) throw Error("Build tests/ci/harbor.Dockerfile and set EVALUATOR_DOCKER_TEST_IMAGE");
+    await writeFixture(dataset, {
+      "tasks/git/task.toml": `schema_version = "1.3"
+artifacts = ["/logs/artifacts/model.patch"]
+[task]
+name = "bench/git"
+[environment]
+docker_image = "${image}"
+workdir = "/workspace"
+[agent]
+network_mode = "no-network"
+[verifier]
+environment_mode = "separate"
+network_mode = "no-network"
+[[verifier.collect]]
+command = "mkdir -p /logs/artifacts && git diff --binary BASE HEAD > /logs/artifacts/model.patch"
+timeout_sec = 20
+`,
+      "tasks/git/instruction.md": "Update answer and commit the change.",
+      "tasks/git/tests/test.sh": `set -eu
+cd /workspace
+test "$(cat answer)" = original
+git apply /logs/artifacts/model.patch
+reward=0
+if grep -qx correct answer; then reward=1; fi
+printf '{"reward":%s,"applied":1}' "$reward" > /logs/verifier/reward.json
+`,
+    });
+    const { components } = value;
+    components.benchmark = new HarborBenchmark(parseHarborConfig({ source: { kind: "local", path: dataset }, cacheDir: join(root, "cache") }));
+    components.environment = new DockerEnvironment({ modelEndpoint: "http://127.0.0.1:9/v1" });
+    const source = await components.benchmark.resolveSource(null, signal());
+    const refs = [];
+    for await (const ref of components.benchmark.enumerate(source, signal())) refs.push(ref);
+    const [ref] = refs;
+    if (!ref) throw Error("Missing Git task");
+    const solve = components.solver.solve.bind(components.solver);
+    components.solver.solve = async (input, session, context) => {
+      const result = await exec(session, `set -e; test ! -e /tests/test.sh; echo ${answer} > answer; git -c safe.directory=/workspace commit -am solve`);
+      expect(result.code, result.stderr).toBe(0);
+      return solve(input, session, context);
+    };
+    const directory = value.config.experiment.output.directory;
+    await components.store.create(directory, { ...storeRun, source, taskIds: [ref.id] }, {});
+    const record = await runTask(onDemand({ runId: storeRun.runId, taskId: ref.id, attemptId: "first", ref,
+      configFingerprint: storeRun.configFingerprint }), components, source, signal());
+    expect(record.errors).toEqual([]);
+    const expected = Number(answer === "correct");
+    expect(record).toMatchObject({ executionStatus: "completed", scoreStatus: "valid", verdict: { score: expected }, cleanupStatus: "cleaned" });
+    const proof = join(directory, storeRun.runId, "tasks", safeTaskKey(ref.id), "attempts/first/verifier/reward.json");
+    expect(JSON.parse(await readFile(proof, "utf8"))).toEqual({ reward: expected, applied: 1 });
+  } finally {
+    await value.dispose();
+    await rm(root, { recursive: true, force: true });
+  }
+}, 180_000);
