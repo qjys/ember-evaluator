@@ -4,6 +4,8 @@ set -euo pipefail
 kind=$1
 mode=$2
 case "$kind" in
+  agentx) inputs=(tests/ci/{Dockerfile,agentx.Dockerfile} src/runtimes/agentx/assets/requirements.txt); image=arsi-agentx-base:local ;;
+  functional) inputs=(tests/ci/Dockerfile); image=arsi-functional-base:local ;;
   clean) inputs=(scripts/installer/clean.Dockerfile); image=arsi-install-check:local ;;
   toolbox) inputs=(scripts/toolbox/{Dockerfile,Dockerfile.dockerignore,entrypoint.sh,docker-host.sh} scripts/network/bootstrap.mjs); image=arsi-toolbox-base:local ;;
   ray) inputs=(scripts/ray-smoke/Dockerfile src/infrastructure/ray/python/requirements.txt); image=arsi-ray-base:local ;;
@@ -11,7 +13,8 @@ case "$kind" in
 esac
 hash=$(git hash-object "${inputs[@]}" "$0" scripts/toolchain.json | git hash-object --stdin)
 case "$kind" in
-  clean) version=$(jq -er '.ubuntuImage | split(":")[1]' scripts/toolchain.json) ;;
+  agentx) version="py312-$(sed -n 's/^agentx-harness==//p' "${inputs[2]}")" ;;
+  clean|functional) version=$(jq -er '.ubuntuImage | split(":")[1]' scripts/toolchain.json) ;;
   toolbox) version="node-$(jq -er .node scripts/toolchain.json)" ;;
   ray) version="ray-$(jq -er .ray scripts/toolchain.json)-node-$(jq -er .node scripts/toolchain.json)" ;;
 esac
@@ -22,7 +25,13 @@ matches() {
 archive="$RUNNER_TEMP/ci-$kind.tar"
 build() {
   case "$kind" in
-    clean) docker build --label "org.arsi.evaluator.base-inputs=$hash" -t "$image" - < "${inputs[0]}" ;;
+    agentx)
+      local context="$RUNNER_TEMP/agentx-base"
+      mkdir -p "$context"
+      cp "${inputs[2]}" "$context/"
+      cat "${inputs[0]}" "${inputs[1]}" | docker build --label "org.arsi.evaluator.base-inputs=$hash" -t "$image" -f - "$context"
+      ;;
+    clean|functional) docker build --label "org.arsi.evaluator.base-inputs=$hash" -t "$image" - < "${inputs[0]}" ;;
     toolbox) docker build --label "org.arsi.evaluator.base-inputs=$hash" -t "$image" --target base -f "${inputs[0]}" . ;;
     ray)
       local context="$RUNNER_TEMP/ray-base"

@@ -7,6 +7,9 @@ on:
       - .github/workflows/prepare-environment.yml
       - .github/scripts/base-image.sh
       - scripts/toolchain.json
+      - tests/ci/Dockerfile
+      - tests/ci/agentx.Dockerfile
+      - src/runtimes/agentx/assets/requirements.txt
       - scripts/installer/clean.Dockerfile
       - scripts/toolbox/Dockerfile*
       - scripts/toolbox/docker-host.sh
@@ -27,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [clean, toolbox, ray]
+        kind: [clean, toolbox, ray, functional, agentx]
     steps:
       - uses: actions/checkout@v7.0.1
         with:

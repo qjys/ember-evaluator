@@ -29,15 +29,24 @@
     "check:install-dependencies": "node scripts/check-install-dependencies.mjs",
     "check:dependencies": "node scripts/check-dependencies.mjs",
     "typecheck": "tsc -p tsconfig.json",
+    "check:plugins": "node tests/ci/validate.mjs plugins",
+    "check:playbooks": "node tests/ci/validate.mjs playbooks",
+    "test:unit": "node tests/ci/run.mjs unit",
+    "test:integration": "node tests/ci/run.mjs integration",
+    "test:e2e": "node tests/ci/run.mjs scenario",
+    "test:functional": "node tests/ci/run.mjs all",
+    "test:coverage": "node tests/ci/run.mjs coverage",
     "test": "vitest",
     "network:bundle": "node scripts/build-network-bootstrap.mjs"
   },
   "devDependencies": {
     "@types/node": "24.13.5",
     "@types/semver": "7.8.0",
+    "@vitest/coverage-v8": "5.0.1",
+    "@vitest/istanbul-lib-coverage": "1.0.2",
+    "esbuild": "0.28.2",
     "typescript": "7.0.2",
-    "vitest": "5.0.1",
-    "esbuild": "0.28.2"
+    "vitest": "5.0.1"
   },
   "dependencies": {
     "@deepseek-ai/cordis": "4.0.2",

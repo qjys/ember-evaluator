@@ -57,7 +57,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:dependencies
       - run: pnpm typecheck
-      - run: pnpm exec vitest run tests/unit/install-transaction.test.mjs tests/unit/docker-image-cleanup.test.ts tests/integration/network-env-priority.test.ts tests/integration/deepswe-config.test.ts tests/unit/ray-ensure.test.ts tests/unit/runtime-version.test.ts tests/integration/checkout-build.test.ts
+      - run: pnpm exec vitest run tests/unit/install-transaction.test.mjs tests/integration/checkout-build.test.ts
       - run: pnpm dev --help
       - run: pnpm dev benchmark list
       - run: node dist/cli.js --help

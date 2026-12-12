@@ -2,7 +2,7 @@ name: Prepare CI base
 description: Restore the exact system image or build it when unavailable
 inputs:
   kind:
-    description: clean, toolbox or ray
+    description: clean, toolbox, ray, functional or agentx
     required: true
 runs:
   using: composite
