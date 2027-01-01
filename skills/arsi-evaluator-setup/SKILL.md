@@ -271,7 +271,7 @@ arsi-evaluator run <experiment.yaml> --patch <cordis.patch.yaml> --network <netw
 
 交付完成后，后续诊断、结果分析和恢复操作交由 `arsi-evaluator` Skill 处理，本 Skill 不重复实现。
 
-需要预热任务镜像或运行时依赖时，先运行 `arsi-evaluator warmup <experiment.yaml> --progress plain`，确认 `failures` 为空且 `readyUnitIds` 覆盖所选任务，再执行 run。
+需要预热任务镜像或运行时依赖时，先运行 `arsi-evaluator warmup <experiment.yaml> --progress plain`，确认退出码为 `0`、就绪数等于所选任务数且失败数为零，再执行 run。
 
 ## 回退流程
 

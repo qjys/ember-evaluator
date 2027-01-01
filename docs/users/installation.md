@@ -25,6 +25,8 @@ The repository pins `pnpm@11.22.0` in [package.json](../../package.json). You ca
 
 If you already cloned the repository, start with `pnpm install --frozen-lockfile` in the repository root.
 
+The clone command uses the default branch. Add `--branch <name>` for a specific branch or tag and use the docs and playbooks from that revision.
+
 ```bash
 git clone https://github.com/ARSI-LAB/ARSI-Evaluator.git arsi-evaluator
 cd arsi-evaluator
@@ -38,6 +40,31 @@ The help output confirms installation. You can skip `pnpm build`. The global com
 Top-level `--help` lists command purposes. Use `arsi-evaluator run --help` for run parameters, or `arsi-evaluator cleanup images --help` for nested commands. Each command describes its arguments and options.
 
 After updating the source, run `pnpm install --frozen-lockfile` again. When using WSL, install and run in the same WSL environment.
+
+## Install with a Coding Agent
+
+Give your agent the following request in the target project.
+Specify the branch if you need a particular revision.
+
+```text
+Install the CLI from https://github.com/ARSI-LAB/ARSI-Evaluator.
+Check the existing installation and follow docs/users/installation.md from the selected revision.
+Install the arsi-evaluator skill in this project and verify that you can find and read it.
+Run arsi-evaluator --help, report the location and result, then stop. Do not read keys or start an evaluation.
+```
+
+## Install the Agent Skill (Optional)
+
+Run the command for the skill you need in the target project.
+
+```bash
+# Inspect, diagnose, run, resume, and report with an existing YAML
+npx skills add ARSI-LAB/ARSI-Evaluator --skill arsi-evaluator
+# Generate the YAML through batched questions, preflight the network, and run
+npx skills add ARSI-LAB/ARSI-Evaluator --skill arsi-evaluator-setup
+```
+
+Find the installed name in the agent’s skill list and open its `SKILL.md` to verify its purpose.
 
 ## Register the Global CLI
 

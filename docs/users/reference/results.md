@@ -1,10 +1,14 @@
 # Reading an evaluation
 
-[SWE-bench Pro Public V2](../benchmarks/swebench-pro.md) uses the fresh replay reward. See `metrics/quality/patch-score.json` for both scores, ungraded trials and pending units.
-
 > English | [中文](./results.zh-CN.md)
 
 Open `report.md` in the run directory printed by the CLI. To investigate one question, load point or kernel, start with `manifest.json` and open the corresponding `result.json`. **Execution, validity and correctness answer three separate questions.**
+
+| Symptom | Next step |
+| --- | --- |
+| Zero or missing score | [Check the attempt](#interpret-an-attempt), starting with `assessment.status` before scores and errors |
+| Totals differ from step usage | [Check token accounting](#harness-token-usage) for final attempts, retries and requests attributable to steps |
+| Missing report or interrupted run | [Rebuild or resume](#rebuild-a-report-or-continue-a-run) depending on whether more execution is needed |
 
 ## Find the files
 
@@ -48,6 +52,8 @@ A run using the built-in local store has the following layout. Some files are on
 - A published row with a selected attempt can include `evidenceSha256`. This is the SHA-256 of the canonical JSON object `{record, files}` built from the validated `result.json` and `files.json`. Individual files have separate digests in the inventory. Older indexes may omit the field. Preserve the original publication when resuming a [patch replay](../benchmarks/swebench-pro.md).
 - Look up paths and statuses in `files` in `metrics/index.json` and read `data` in the category file. A null path means no file is available.
 - `files.json` lists files, checksums and missing items. `config.yaml` is the saved, redacted configuration. Edit the original experiment YAML to change a run.
+
+[SWE-bench Pro Public V2](../benchmarks/swebench-pro.md) uses the fresh replay reward. See `metrics/quality/patch-score.json` for both scores, ungraded trials and pending units.
 
 ## Interpret an attempt
 

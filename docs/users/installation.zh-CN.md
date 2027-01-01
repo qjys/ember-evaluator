@@ -25,6 +25,8 @@ pnpm setup
 
 如果已经克隆仓库，请在仓库根目录从 `pnpm install --frozen-lockfile` 开始执行。
 
+下方 `git clone` 获取默认分支。若要复现指定分支或标签，克隆时加 `--branch <名称>`，使用同一版本的文档与 Playbook。
+
 ```bash
 git clone https://github.com/ARSI-LAB/ARSI-Evaluator.git arsi-evaluator
 cd arsi-evaluator
@@ -38,6 +40,30 @@ arsi-evaluator --help
 顶层 `--help` 列出各命令用途。使用 `arsi-evaluator run --help` 查看运行参数，使用 `arsi-evaluator cleanup images --help` 查看嵌套命令；各命令的帮助会列出位置参数和选项含义。
 
 更新源码后重新执行 `pnpm install --frozen-lockfile`。使用 WSL 时，安装和运行都在同一个 WSL 环境中完成。
+
+## 通过编程 Agent 安装
+
+在目标项目中把以下请求交给编程 Agent。需要使用其他分支时，在请求中指定分支。
+
+```text
+请从 https://github.com/ARSI-LAB/ARSI-Evaluator 安装 CLI。
+先核对现有安装与检出版本，按同版本 docs/users/installation.zh-CN.md 操作。
+在当前项目安装 arsi-evaluator Skill，确认可以发现并读取。
+执行 arsi-evaluator --help，报告安装位置和结果后停止。不要读取密钥或启动评测。
+```
+
+## 安装 Agent Skill（可选）
+
+在需要使用 Skill 的项目中按需选择一条命令。
+
+```bash
+# 已有 YAML 时的配置检查、诊断、运行、续跑和报告
+npx skills add ARSI-LAB/ARSI-Evaluator --skill arsi-evaluator
+# 不想手写 YAML 时，通过分批问答生成配置、预检网络并运行
+npx skills add ARSI-LAB/ARSI-Evaluator --skill arsi-evaluator-setup
+```
+
+在编程 Agent 的技能列表中确认已安装的名称，打开对应的 `SKILL.md` 核对用途。
 
 ## 安装全局命令
 

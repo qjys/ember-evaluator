@@ -4,6 +4,11 @@
 
 These guides are for developers modifying Evaluator or writing plugins. For installation, experiment execution, and troubleshooting, see the [user documentation](../users/README.md).
 
+## Changing existing code
+
+Trace an evaluation through the [architecture guide](architecture.en.md) and [resource lifecycle](resource-lifecycle.en.md).
+For repository rules in Chinese, see the [source and test map](../../ARCHITECTURE.md), [component](component-rules.md), [runtime](runtime-rules.md) and [accounting](result-rules.md) requirements, and [PR checklist](../../CONTRIBUTING.md).
+
 ## Add your first component
 
 | What you want to do | Start here | Further reading |

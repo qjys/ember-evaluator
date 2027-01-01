@@ -22,14 +22,46 @@
   <a href="docs/users/quick-start.md">Quick Start</a> ·
   <a href="docs/users/README.md">Documentation</a> ·
   <a href="playbook/README.md">Playbooks</a> ·
-  <a href="docs/development/plugins.en.md">Plugins</a>
+  <a href="docs/development/plugins.en.md">Plugins</a> ·
+  <a href="CONTRIBUTING.md">Contributing (中文)</a>
 </p>
+
+**ARSI-Evaluator** runs evaluations from YAML, saves evidence for each attempt, and produces reports you can read offline.
+Depending on the workload, it can run locally, in Docker, or on Ray.
+
+## 🚀 Quick Start
+
+| Goal | Prerequisites | Start here |
+| --- | --- | --- |
+| Check that an example resolves | Git, Node.js and pnpm, no model key | [Install the CLI](docs/users/installation.md) → [Inspect offline](docs/users/quick-start.md#2-inspect-the-example-offline) |
+| Score two math answers | A tool-capable model API and permission to run tools locally | [Run GSM8K and check the scores](docs/users/quick-start.md) |
+| Evaluate an agent in a terminal | Docker, a model service and task images | [Terminal-Bench](docs/users/quick-start/terminalbench.md) |
+| Measure throughput and latency | A running inference service and matching tokenizer | [AgentX](docs/users/quick-start/agentx.md) |
+| Check and time an existing kernel | A candidate manifest, Python and an NPU | [Kernel evaluation](docs/users/benchmarks/kernel-npu.md) |
+
+Already have YAML? [Inspect the configuration](docs/users/usage.md#inspect-configuration).
+Already have a run directory? [Read results](docs/users/reference/results.md) or [resume](docs/users/usage.md#resume-and-rebuild-reports).
+
+## 📦 Installation
+
+<a id="install-with-a-coding-agent"></a>
+<a id="manual-installation"></a>
+<a id="1-set-up-your-environment"></a>
+<a id="2-install-the-cli"></a>
+<a id="3-install-the-agent-skill-optional"></a>
+
+The [installation guide](docs/users/installation.md) covers local setup, a management container and optional agent skills.
+You can also [ask a coding agent to install and verify the CLI](docs/users/installation.md#install-with-a-coding-agent).
+
+## Contributing
+
+Follow the [architecture](docs/development/architecture.en.md) or [add a component](docs/development/README.en.md).
+The [source and test map](ARCHITECTURE.md), [agent instructions](AGENTS.md) and [PR guide](CONTRIBUTING.md) are in Chinese.
 
 ## ℹ️ Introduction
 
-**ARSI-Evaluator** is a unified, plugin-based framework for **agent harness capability evaluation, inference engine performance evaluation, and kernel performance evaluation**. It can be extended to support more evaluation scenarios.
-
-The framework uses YAML configuration and composable components to define evaluation workflows. It supports local, containerized, and distributed execution, records results, helps diagnose failures, and lets you resume interrupted runs.
+A run can evaluate several units, such as questions, load levels, or kernels.
+The framework records each attempt and uses the selected protocol to compute scores or performance metrics.
 
 ![ARSI-Evaluator architecture and evaluation workflow](imgs/01-flowchart-evaluation-architecture.png)
 
@@ -53,6 +85,33 @@ ARSI-Evaluator covers three types of evaluation. See the [benchmark list](docs/u
 | Model and agent capabilities | GSM8K, MMLU, SWE-bench, Terminal-Bench, WorkBuddy, OfficeQA, and others | Evaluate question answering, coding, terminal, office, and web tasks. Custom Harbor tasks are also supported. |
 | Inference engine performance | AgentX, AISBench, [SGLang-GR recommendation](docs/users/benchmarks/recommendation.md) | Replay agent request traces and load-test model services to measure throughput, latency, and prefix cache metrics. [AgentX guide](docs/users/benchmarks/agentx.md) · [AISBench guide (Chinese)](plugins/aisbench/README.md) |
 | Kernel performance | kernel | Verify kernel correctness and measure execution time and speedup. [Kernel evaluation guide](docs/users/benchmarks/kernel-npu.md) |
+
+## 🔥 Warmup Before Evaluation (Optional)
+
+Before a Docker run, you can [prepare images and dependencies](docs/users/usage.md#warm-images-without-evaluation).
+Check the [ModelScope repository](https://www.modelscope.cn/datasets/evolving-foundry/ember-evaluator) for the required images before [changing download sources](docs/users/image-downloads.md).
+
+## 🛰️ Tracer for Trajectory and Feedback Analysis
+
+Tracer lets you inspect agent trajectories, performance metrics, and optimization feedback. It shows model calls, tool events, and their timing, and provides rule-based diagnostics and optional LLM analysis. Add `--tracer` to enable it for an evaluation.
+
+```bash
+arsi-evaluator run playbook/gsm8k/gsm8k-quick-start.yaml --tracer
+```
+
+Tracer starts the local Collector on demand. On the machine running the Collector, open `http://127.0.0.1:8787` in your browser to view trajectories and feedback.
+
+![Tracer waterfall showing the timing of model calls and tool events](imgs/tracer-trajectory.png)
+
+*Tracer trajectory analysis view. See the [Tracer guide](docs/users/tracer.md) for configuration and troubleshooting.*
+
+## 📖 Guides
+
+- **Configure experiments**: [Configuration guide](docs/users/config.md) · [Solvers and model services](docs/users/solvers.md)
+- **Choose an evaluation scenario**: [Benchmark guides](docs/users/benchmarks/README.md) · [AgentX performance evaluation](docs/users/benchmarks/agentx.md) · [Playbook examples](playbook/README.md)
+- **Run and manage evaluations**: [Daily operations](docs/users/usage.md) · [Concurrency and environment preparation](docs/users/concurrency.md) · [Image cleanup](docs/users/usage.md#delete-evaluation-images)
+- **Extend and integrate**: [Plugin development and loading](docs/development/plugins.en.md) · [SDK integration](docs/users/sdk.md)
+- **Troubleshoot and recover**: [FAQ](docs/users/faq/README.md) · [Error code reference](docs/users/reference/errors.md) · [Retrying network failures](docs/users/network-retry.md)
 
 ## 📊 Evaluation Results
 
@@ -100,111 +159,6 @@ ARSI-Evaluator covers three types of evaluation. See the [benchmark list](docs/u
 </table>
 
 See the [experiment archive](docs/experiment/README.md#officeqa-pro-v2) for full scores, run settings, and original run reports, and the [MiniMax Code per-question snapshot](docs/experiment/officeqa-pro-v2/minimax-m3.1-flash/minimax-code-snapshot.json) to reproduce its accuracy and percentiles.
-
-## 📦 Installation
-
-### Install with a Coding Agent
-
-Give your coding agent the following instructions to install and verify the CLI and Skill.
-
-```text
-Install the ARSI-Evaluator CLI and the accompanying arsi-evaluator Skill from https://github.com/ARSI-LAB/ARSI-Evaluator.
-Follow the manual installation steps in the README to install the CLI, then install the Skill for yourself in the current project.
-Run arsi-evaluator --help to verify the CLI and confirm that you can discover and read the Skill. Stop after verifying both.
-```
-
-### Manual Installation
-
-#### 1. Set Up Your Environment
-
-You need Node.js 24.x (24.22.1 or later), Git, and pnpm. We recommend pnpm 11.22.0 for new installations.
-
-If pnpm is already installed and its global bin directory is on your `PATH`, skip to step 2. If only the global bin directory needs configuring, run just `pnpm setup`.
-
-```bash
-npm install -g pnpm@11.22.0
-pnpm setup
-```
-
-After running `pnpm setup`, reopen your terminal.
-
-#### 2. Install the CLI
-
-```bash
-git clone https://github.com/ARSI-LAB/ARSI-Evaluator.git arsi-evaluator
-cd arsi-evaluator
-pnpm install --frozen-lockfile
-pnpm add -g .
-arsi-evaluator --help
-```
-
-The help output confirms the CLI is installed. pnpm builds the CLI automatically during installation. Keep the repository and its dependencies in place because the global command links to this directory.
-
-#### 3. Install the Agent Skill (Optional)
-
-Run the following commands in your target project to install the Skills for your coding agent.
-
-```bash
-# Inspect, diagnose, run, resume, and report with an existing YAML
-npx skills add ARSI-LAB/ARSI-Evaluator --skill arsi-evaluator
-# Generate the YAML through batched questions, preflight the network, and run
-npx skills add ARSI-LAB/ARSI-Evaluator --skill arsi-evaluator-setup
-```
-
-For other installation methods and troubleshooting, see the [installation guide](docs/users/installation.md).
-
-## 🚀 Quick Start
-
-Run two GSM8K questions with the built-in SimpleAgent. Use Bash from the repository root and configure a model service that supports OpenAI Chat Completions and tool calling.
-
-```bash
-export MODEL_NAME="your-model-id"
-export MODEL_ENDPOINT="https://your-model-service.example/v1"
-export MODEL_API_KEY="your-api-key"
-
-arsi-evaluator inspect playbook/gsm8k/gsm8k-quick-start.yaml
-arsi-evaluator run playbook/gsm8k/gsm8k-quick-start.yaml
-```
-
-Use `inspect` to check the experiment configuration and `run` to start the evaluation. When it finishes, open `report.md` in the results directory. See the [quick-start guide](docs/users/quick-start.md) for the full walkthrough and command-line examples.
-
-For other evaluation scenarios, see the [Terminal-Bench 4.0 quick start](docs/users/quick-start/terminalbench.md) and the [AgentX performance quick start](docs/users/quick-start/agentx.md). Find more experiment configurations in the [Playbook examples](playbook/README.md).
-
-## 🔥 Warmup Before Evaluation (Optional)
-
-For evaluations that need Docker images, you can check the environment and prepare images and runtime dependencies ahead of time to reduce setup time during the evaluation.
-
-```bash
-arsi-evaluator doctor playbook/terminalbench/terminalbench-4.0.yaml
-arsi-evaluator warmup playbook/terminalbench/terminalbench-4.0.yaml
-arsi-evaluator run playbook/terminalbench/terminalbench-4.0.yaml
-```
-
-Use `doctor` to check the environment, `warmup` to prepare images and dependencies, and `run` to start the evaluation. Warmup makes no model calls and performs no scoring. The evaluation can reuse the prepared images. See the [warmup guide](docs/users/usage.md#warm-images-without-evaluation) for details.
-
-The project publishes benchmark evaluation images in its [ModelScope image repository](https://www.modelscope.cn/datasets/evolving-foundry/ember-evaluator). Use `--network` to configure the image source. See the [image download guide](docs/users/image-downloads.md#download-task-images-from-modelscope) for instructions.
-
-## 🛰️ Tracer for Trajectory and Feedback Analysis
-
-Tracer lets you inspect agent trajectories, performance metrics, and optimization feedback. It shows model calls, tool events, and their timing, and provides rule-based diagnostics and optional LLM analysis. Add `--tracer` to enable it for an evaluation.
-
-```bash
-arsi-evaluator run playbook/gsm8k/gsm8k-quick-start.yaml --tracer
-```
-
-Tracer starts the local Collector on demand. On the machine running the Collector, open `http://127.0.0.1:8787` in your browser to view trajectories and feedback.
-
-![Tracer waterfall showing the timing of model calls and tool events](imgs/tracer-trajectory.png)
-
-*Tracer trajectory analysis view. See the [Tracer guide](docs/users/tracer.md) for configuration and troubleshooting.*
-
-## 📖 Guides
-
-- **Configure experiments**: [Configuration guide](docs/users/config.md) · [Solvers and model services](docs/users/solvers.md)
-- **Choose an evaluation scenario**: [Benchmark guides](docs/users/benchmarks/README.md) · [AgentX performance evaluation](docs/users/benchmarks/agentx.md) · [Playbook examples](playbook/README.md)
-- **Run and manage evaluations**: [Daily operations](docs/users/usage.md) · [Concurrency and environment preparation](docs/users/concurrency.md) · [Image cleanup](docs/users/usage.md#delete-evaluation-images)
-- **Extend and integrate**: [Plugin development and loading](docs/development/plugins.en.md) · [SDK integration](docs/users/sdk.md)
-- **Troubleshoot and recover**: [FAQ](docs/users/faq/README.md) · [Error code reference](docs/users/reference/errors.md) · [Retrying network failures](docs/users/network-retry.md)
 
 ## 🔗 Related Projects
 
